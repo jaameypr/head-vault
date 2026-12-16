@@ -3,6 +3,7 @@ package it.pruefert.headvault.permission;
 import me.lucko.fabric.api.permissions.v0.Permissions;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.PermissionLevel;
 
 import java.util.function.Predicate;
 
@@ -32,12 +33,12 @@ public final class Perms {
 
     /** Brigadier {@code .requires(...)} predicate gated by a node, defaulting to an OP level. */
     public static Predicate<CommandSourceStack> require(String node, int defaultOpLevel) {
-        return Permissions.require(node, defaultOpLevel);
+        return Permissions.require(node, opLevel(defaultOpLevel));
     }
 
     /** Check a node for a command source, defaulting to an OP level when unresolved. */
     public static boolean check(CommandSourceStack source, String node, int defaultOpLevel) {
-        return Permissions.check(source, node, defaultOpLevel);
+        return Permissions.check(source, node, opLevel(defaultOpLevel));
     }
 
     /** Check a node for a player, defaulting to {@code def} when unresolved (no perms mod). */
@@ -48,5 +49,13 @@ public final class Perms {
     /** True if the player should always pay nothing. */
     public static boolean hasFreeBypass(ServerPlayer player) {
         return check(player, FREE_BYPASS, false);
+    }
+
+    /**
+     * Map a vanilla OP level (0-4) to {@link PermissionLevel}. fabric-permissions-api 0.7.2 marks
+     * its int overloads for removal; this is the same mapping they use (out-of-range values clamp).
+     */
+    private static PermissionLevel opLevel(int level) {
+        return PermissionLevel.byId(level);
     }
 }
