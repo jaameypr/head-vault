@@ -1,10 +1,10 @@
 mod.id = "headvault"
 mod.name = "HeadVault"
 mod.group = "it.pruefert"
-mod.version = "1.3.0"
+mod.version = "1.4.0"
 
-deps.fabric_loader = "0.19.3"
-deps.permissions = "0.7.0"
+deps.fabric_loader = "0.20.1"
+deps.permissions = "0.7.2"
 
 ["26.1.2"]
 mod.mc_compat = "~26.1"
@@ -23,3 +23,9 @@ mod.mc_compat = "~26.3"
 mod.mc_releases = ["26.3"]
 deps.fabric_api = "0.164.0+26.3"
 deps.sgui = "2.2.1+26.3"
+
+["26.4"]
+mod.mc_compat = "~26.4"
+mod.mc_releases = ["26.4"]
+deps.fabric_api = "0.169.4+26.4"
+deps.sgui = "2.3.0+26.4"
