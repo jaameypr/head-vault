@@ -52,15 +52,16 @@ restructured interaction events. All of that is absorbed by `compat`.
 The mod now builds for **multiple Minecraft versions at once** from this same source tree, via
 [Stonecutter](https://stonecutter.kikugie.dev) 0.9.6 (Kotlin DSL):
 
-- `settings.gradle.kts` declares the version nodes — `versions("26.1.2", "26.2", "26.3")`, with
+- `settings.gradle.kts` declares the version nodes — `versions("26.1.2", "26.2", "26.3", "26.4")`, with
   `vcsVersion = "26.1.2"` as the checked-in active node.
 - `stonecutter.properties.toml` holds global keys (`mod.version`, `deps.fabric_loader`,
-  `deps.permissions`) plus one table per version (`["26.1.2"]`, `["26.2"]`, `["26.3"]`) for the values that
+  `deps.permissions`) plus one table per version (`["26.1.2"]`, `["26.2"]`, `["26.3"]`, `["26.4"]`) for the values that
   differ: `deps.fabric_api`, `deps.sgui`, `mod.mc_compat`, `mod.mc_releases`.
 - `build.gradle.kts` is a single shared build script that every node runs; it reads the
   per-version values via `sc.properties.get<String>("...")`. The Loom plugin (`net.fabricmc.fabric-loom`)
-  runs unmapped for every target — 26.1.2, 26.2 and 26.3 are all unobfuscated, so there's still no
-  mappings line.
+  runs unmapped for every target — 26.1.2 through 26.4 are all unobfuscated, so there's still no
+  mappings line. Loom 1.16/1.17 cannot set up 26.4, so the build uses Loom 1.20, which in turn
+  needs Gradle 9.9.
 - `./gradlew build` builds the active node; `./gradlew chiseledBuild` builds **every** node in one
   pass, collecting each jar to `build/libs/<mod.version>/`. The release workflow injects the mod
   version from the git tag into `stonecutter.properties.toml` before running `chiseledBuild`.
@@ -73,6 +74,10 @@ one method serves every version, and nothing that calls it needs to know. Likewi
 `compat.McEntities.setInvulnerable()` maps to `Entity.setPermanentlyInvulnerable` on 26.3 (which
 split invulnerability into permanent and temporary), and `compat.PlayerEconomy.give()` passes the
 `Prediction` argument that 26.3 added to `Player.drop`.
+
+26.4 needed no `//?` guard. It removed `SharedSuggestionProvider`, which fabric-permissions-api
+0.7.0 compiled against, so every node now bundles 0.7.2; `permission.Perms` passes a
+`PermissionLevel` instead of the int OP level that 0.7.2 deprecates.
 
 ## Data flow
 
